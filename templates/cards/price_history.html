@@ -1,0 +1,56 @@
+<section class="history" aria-labelledby="history-heading">
+  <h2 id="history-heading">Historia cen</h2>
+  <p>Cardmarket · Trend w EUR</p>
+  {% if charts %}
+    <div class="charts">
+      {% for chart in charts %}
+        <figure{% if chart.foil %} class="foil"{% endif %}>
+          <figcaption>
+            <div>
+              <h3>{{ chart.label }}</h3>
+              <small>Produkt #{{ chart.product_id }}</small>
+            </div>
+            <div>
+              <strong>{{ chart.latest|floatformat:"2g" }} EUR</strong>
+              <small>{{ chart.last|date:"d.m.Y" }}</small>
+            </div>
+          </figcaption>
+          <div class="plot">
+            <div class="scale">
+              <span>{{ chart.high|floatformat:"2g" }}</span>
+              <span>{{ chart.low|floatformat:"2g" }}</span>
+            </div>
+            <svg viewBox="0 0 400 130" preserveAspectRatio="none" role="img"
+                 aria-label="Trend Cardmarket w EUR, {{ chart.label }}. Dane dzienne w tabeli poniżej.">
+              <path class="guides" d="M0 0H400 M0 65H400 M0 130H400"/>
+              <path d="{{ chart.path }}" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <div class="dates">
+              <span>{{ chart.first|date:"d.m.Y" }}</span>
+              <span>{{ chart.last|date:"d.m.Y" }}</span>
+            </div>
+          </div>
+          <details>
+            <summary>Notowania dzienne ({{ chart.points|length }})</summary>
+            <div class="observations">
+              <table>
+                <thead><tr><th>Data</th><th>Trend w EUR</th></tr></thead>
+                <tbody>
+                  {% for day, amount in chart.points %}
+                    <tr><td>{{ day|date:"d.m.Y" }}</td><td>{{ amount|floatformat:"2g" }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </figure>
+      {% endfor %}
+    </div>
+    <p>Przerwy oznaczają brak notowań. Dane obejmują różne języki i stany kart.
+      Ilustracja może przedstawiać inny wydruk.
+      <a href="https://github.com/ZyzyThePizi/pokemon-price-data">Źródło danych</a>
+    </p>
+  {% else %}
+    <p>Brak wystarczających danych do narysowania wykresu dla tego wydania.</p>
+  {% endif %}
+</section>

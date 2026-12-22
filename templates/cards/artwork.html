@@ -1,0 +1,12 @@
+<div class="artwork">
+  <span aria-hidden="true">Brak ilustracji</span>
+  {% if card.image_small or card.image_large %}
+    <img alt="{% if large %}{{ card.name }} – {{ card.set.name }} #{{ card.number }}{% endif %}"
+         {% if large %}
+           src="{{ card.image_large|default:card.image_small }}" fetchpriority="high"
+         {% else %}
+           src="{{ card.image_small|default:card.image_large }}" loading="lazy"
+         {% endif %}
+         onerror="this.hidden = true">
+  {% endif %}
+</div>

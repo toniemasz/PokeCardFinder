@@ -1,0 +1,27 @@
+{% if page.has_other_pages %}
+  <nav class="pages" aria-label="Strony katalogu">
+    {% if page.has_previous %}
+      <a href="?page={{ page.previous_page_number }}" aria-label="Poprzednia strona" rel="prev">
+        <svg class="left" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    {% else %}
+      <span class="disabled"><svg class="left" aria-hidden="true"><use href="#arrow"/></svg></span>
+    {% endif %}
+    {% for number in page_numbers %}
+      {% if number == page.number %}
+        <span aria-current="page">{{ number }}</span>
+      {% elif number == page.paginator.ELLIPSIS %}
+        <span class="ellipsis">{{ number }}</span>
+      {% else %}
+        <a href="?page={{ number }}" aria-label="Strona {{ number }}">{{ number }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page.has_next %}
+      <a href="?page={{ page.next_page_number }}" aria-label="Następna strona" rel="next">
+        <svg aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    {% else %}
+      <span class="disabled"><svg aria-hidden="true"><use href="#arrow"/></svg></span>
+    {% endif %}
+  </nav>
+{% endif %}

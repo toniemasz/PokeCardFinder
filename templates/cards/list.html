@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block header %}
+  <div class="stats">
+    <span><svg aria-hidden="true"><use href="#cards"/></svg>{{ page.paginator.count|floatformat:"0g" }} kart</span>
+    <span><svg aria-hidden="true"><use href="#stack"/></svg>{{ set_count }} zestawów</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="hero">
+    <div class="wrap">
+      <h1>Katalog kart</h1>
+      <div class="tools" title="Wyszukiwanie i filtry będą dostępne wkrótce">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" placeholder="Szukaj karty…" aria-label="Wyszukiwanie kart – wkrótce" disabled>
+          <small>Wkrótce</small>
+        </label>
+        <button type="button" aria-label="Filtry – wkrótce" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+          </svg>
+          Filtry
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap catalog">
+    {% if page %}
+      <div class="toolbar">
+        <p>Karty <strong>{{ page.start_index|floatformat:"0g" }}–{{ page.end_index|floatformat:"0g" }}</strong> z {{ page.paginator.count|floatformat:"0g" }}</p>
+        {% include "cards/pagination.html" %}
+      </div>
+      <div class="grid">
+        {% for card in page %}
+          <a class="tile" id="card-{{ card.pk }}" href="{% url 'card_detail' card.pk %}?page={{ page.number }}">
+            {% include "cards/artwork.html" %}
+            <h2>{{ card.name }} <span class="number">#{{ card.number }}</span></h2>
+            <div class="caption">
+              <span>{{ card.set.name }}</span>
+              {% include "cards/rarity.html" %}
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+      {% include "cards/pagination.html" %}
+      {% if page.has_other_pages %}
+        <form class="jump" method="get">
+          <label>Strona
+            <input name="page" type="number" inputmode="numeric" min="1"
+                   max="{{ page.paginator.num_pages }}" value="{{ page.number }}" required>
+            z {{ page.paginator.num_pages }}
+          </label>
+          <button>Przejdź</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <p class="empty">W katalogu nie ma jeszcze kart.</p>
+    {% endif %}
+  </div>
+{% endblock %}

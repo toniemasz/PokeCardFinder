@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 210" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#7ad9ff"/><stop offset="1" stop-color="#daf8ff"/>
+    </linearGradient>
+    <linearGradient id="field" x2="0" y2="1">
+      <stop stop-color="#d5ef70"/><stop offset="1" stop-color="#91d94e"/>
+    </linearGradient>
+    <g id="cloud" fill="white">
+      <path d="M0 49q6-15 28-14 3-20 27-16a36 36 0 0 1 67 9q20-8 29 8 18 0 25 13Z"/>
+      <rect x="36" y="55" rx="3" width="93" height="4"/>
+      <rect x="135" y="55" rx="3" width="12" height="4"/>
+    </g>
+    <g id="bush">
+      <path fill="#49b889" d="M0 57Q-5 25 23 23 42-11 71 16 104 3 114 44L119 55Z"/>
+      <path fill="#80d669" d="M0 51Q-2 23 23 23 38-9 68 13 96 4 108 29 86 21 78 35 61 24 48 36 26 30 18 53Z"/>
+      <path fill="#c2eb73" d="M25 25Q42-5 65 13 53 11 48 19 39 15 25 25"/>
+    </g>
+    <path id="grass" d="M0 9-5 0 3 6 7-5 8 6 16 1 12 9" fill="#6abe57"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v210H0z"/>
+  <use href="#cloud" transform="translate(-134 32) scale(1.3)"/>
+  <use href="#cloud" transform="translate(446 24) scale(.74)"/>
+  <use href="#cloud" transform="translate(719 50) scale(1.24)"/>
+  <use href="#cloud" transform="translate(1170 34) scale(1.8)"/>
+  <use href="#cloud" transform="translate(960 -10) scale(.65)"/>
+  <path fill="#70c7d7" d="M0 130q53-13 110 57H0zm545 57Q675 86 741 149 809 45 902 152 964 66 1080 175 1200 49 1301 118 1394 57 1440 82v128H0Z"/>
+  <path fill="#a2e3ed" d="M739 151q74-104 155-7-70-76-99-9l-7-16q-13 1-49 32m552-28q89-60 149-41-57-3-89 45l-4-17Z"/>
+  <path fill="#56c79b" d="M0 120q76 1 141 72h407q102-32 160-17 153-78 298 8 216-87 322-52 45-23 112-30v109H0Z"/>
+  <path fill="url(#field)" d="M0 160q76-5 219 30 131 15 349-4Q768 132 940 186q257 0 500-50v74H0Z"/>
+  <path fill="#a1dd55" d="M0 169q200 36 467 30 224-8 290-18 280 37 683-27v56H0Z"/>
+  <use href="#bush" transform="translate(-36 143) scale(1.5)"/>
+  <use href="#bush" x="48" y="164"/>
+  <use href="#bush" x="1342" y="114" transform="translate(1440 0) scale(1.65 1.65) translate(-1440 -45)"/>
+  <use href="#bush" x="1284" y="158"/>
+  <use href="#bush" x="862" y="163"/>
+  <use href="#bush" x="1180" y="165"/>
+  <use href="#grass" x="178" y="196"/><use href="#grass" x="739" y="179"/>
+  <use href="#grass" x="695" y="193"/><use href="#grass" x="763" y="202"/>
+  <use href="#grass" x="574" y="195"/><use href="#grass" x="331" y="200"/>
+  <use href="#grass" x="1269" y="198"/><use href="#grass" x="823" y="195"/>
+  <path fill="#fffab6" d="m623 188 4-4 5 4-4 4zm182-9 4-4 4 4-4 4zm-150 19 3-3 3 3-3 3zm583-3 5-5 5 5-5 5z"/>
+</svg>

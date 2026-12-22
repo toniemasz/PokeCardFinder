@@ -1,0 +1,4 @@
+<span class="rarity" data-rarity="{{ card.rarity|default:'' }}">
+  {% if card.rarity %}<svg aria-hidden="true"><use href="#star"/></svg>{% endif %}
+  {{ card.rarity|default:"Brak rzadkości" }}
+</span>

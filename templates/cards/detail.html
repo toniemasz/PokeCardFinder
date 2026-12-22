@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{{ card.name }} · {{ card.set.name }} #{{ card.number }}{% endblock %}
+
+{% block header %}
+  <a class="back" href="{% url 'card_list' %}?page={{ request.GET.page|default:'1'|urlencode }}#card-{{ card.pk|urlencode }}">
+    <svg class="left" aria-hidden="true"><use href="#arrow"/></svg> Wróć do katalogu
+  </a>
+{% endblock %}
+
+{% block content %}
+  <div class="detail">
+    <article class="wrap">
+      {% include "cards/artwork.html" with large=True %}
+      <div class="info">
+        <p class="edition">{{ card.set.series.name }} / {{ card.set.name }}</p>
+        <h1>{{ card.name }}</h1>
+        {% include "cards/rarity.html" %}
+        <dl>
+          <div><dt>Numer karty</dt><dd>{{ card.number }}{% if card.set.printed_total %}/{{ card.set.printed_total }}{% endif %}</dd></div>
+          <div><dt>Data wydania</dt><dd>{{ card.set.release_date|date:"j E Y" }}</dd></div>
+          <div><dt>Kategoria</dt><dd>{{ card.category }}</dd></div>
+          {% if card.types %}<div><dt>Typ</dt><dd>{{ card.types|join:", " }}</dd></div>{% endif %}
+          {% if card.subtypes %}<div><dt>Podtyp</dt><dd>{{ card.subtypes|join:", " }}</dd></div>{% endif %}
+          <div><dt>Ilustrator</dt><dd>{{ card.artist|default:"Brak danych" }}</dd></div>
+        </dl>
+        {% if card.flavor_text %}<blockquote lang="en">{{ card.flavor_text }}</blockquote>{% endif %}
+        <h2>Ostatnie znane ceny</h2>
+        {% for price, label in prices %}
+          <div class="quote">
+            <div>
+              {% if price.platform == "cardmarket" %}Cardmarket · Trend{% else %}TCGplayer · Market{% endif %}
+              {% if label %} · {{ label }}{% endif %}
+              <small>{{ price.updated_at|date:"d.m.Y"|default:"Brak daty" }}</small>
+            </div>
+            <strong>{{ price.amount|floatformat:"2g" }} {{ price.currency }}</strong>
+          </div>
+        {% empty %}
+          <p>Brak danych o cenach rynkowych.</p>
+        {% endfor %}
+      </div>
+      {% include "cards/price_history.html" %}
+    </article>
+  </div>
+{% endblock %}
