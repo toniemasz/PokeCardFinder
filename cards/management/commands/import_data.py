@@ -1,7 +1,8 @@
 '''
 Import katalogu do bazy Django.
 
-Command.handle importuje katalog, uzupełnia historię cen i raportuje pokrycie.
+Command.add_arguments udostępnia tryb pobierania samych tekstów.
+Command.handle uzupełnia teksty i opcjonalnie importuje katalog oraz ceny.
 save_catalog zapisuje komplet danych w jednej transakcji.
 '''
 
@@ -21,7 +22,7 @@ from cards.models import (
     Series,
     SpeciesDescription,
 )
-from cards.services.data import load_catalog, prices, variants
+from cards.services.data import download_texts, load_catalog, prices, variants
 
 
 def _records(model, frame):
@@ -102,7 +103,14 @@ def save_catalog(sets, cards, species, descriptions, links, market, *, progress=
 
 
 class Command(BaseCommand):
-    help = "Importuje katalog kart, gatunki, warianty, ceny i historię Cardmarket."
+    help = "Importuje katalog, ceny i brakujące teksty kart oraz gatunków."
+
+    def add_arguments(self, parser):
+        '''Pozwala pobrać same pliki tekstowe bez modyfikacji bazy danych.'''
+        parser.add_argument(
+            "--texts-only", action="store_true",
+            help="Uzupełnij tylko pliki Pokémon TCG, PokéAPI i Wikipedii.",
+        )
 
     def _progress(self, label, done, total):
         if not self.stdout.isatty() and done not in (0, total):
@@ -118,13 +126,27 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         '''
-        Zapisuje katalog i uzupełnia brakujące pliki historii Cardmarket.
+        Uzupełnia pliki tekstowe, a w pełnym trybie także katalog i ceny.
 
         Historia korzysta z zapisanych ID produktów. Jej pobieranie odbywa
         się po zatwierdzeniu transakcji, więc błąd nie wycofa katalogu.
         Raport obejmuje całą bazę i liczy kartę raz w każdej grupie
         niezależnie od liczby gatunków i cen.
         '''
+        errors = []
+        if not options["texts_only"]:
+            try:
+                self._import_catalog()
+            except CommandError as exc:
+                errors.append(str(exc))
+
+        self.stdout.write("Uzupełnianie plików tekstowych...")
+        errors.extend(download_texts(progress=self._progress))
+        if errors:
+            raise CommandError("\n".join(errors) + "\nZachowano pobrane pliki.")
+        self.stdout.write("Pliki tekstowe uzupełnione.")
+
+    def _import_catalog(self):
         self.stdout.write("Wczytywanie i dopasowanie źródeł...")
         catalog = load_catalog(progress=self._progress)
 

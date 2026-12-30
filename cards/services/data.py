@@ -2,6 +2,7 @@
 Przygotowanie katalogu Pokémon TCG z danymi PokéAPI i TCGdex.
 
 load_pokemon_tcg_cards i load_pokemon_tcg_sets odczytują lokalne dane.
+download_texts uzupełnia pliki kart, PokéAPI i opisy z Wikipedii.
 match_cards przypisuje kartom jednoznaczne identyfikatory TCGdex.
 load_catalog łączy trzy źródła na potrzeby importu.
 variants i prices wydzielają warianty i ceny z danych rynkowych.
@@ -15,11 +16,14 @@ from decimal import Decimal
 from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 from threading import local
+from urllib.error import HTTPError
 from urllib.parse import quote, unquote
-from urllib.request import urlretrieve
+from urllib.request import urlopen, urlretrieve
 from zipfile import ZipFile
 
 import pandas as pd
+
+from cards.services.articles import download_articles
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -31,6 +35,7 @@ POKEMON_TCG_URL = (
     "https://github.com/PokemonTCG/"
     "pokemon-tcg-data/archive/refs/heads/master.zip"
 )
+POKEMON_TCG_RAW = "https://raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/master"
 
 POKEAPI_URL = (
     "https://raw.githubusercontent.com/"
@@ -51,7 +56,29 @@ def _download_pokemon_tcg():
     cards_dir = DATA_DIR / "pokemon_tcg" / "cards" / "en"
     sets_path = DATA_DIR / "pokemon_tcg" / "sets" / "en.json"
 
-    if any(cards_dir.glob("*.json")) and sets_path.is_file():
+    if any(cards_dir.glob("*.json")):
+        if not sets_path.is_file() or not sets_path.stat().st_size:
+            with urlopen(f"{POKEMON_TCG_RAW}/sets/en.json", timeout=45) as response:
+                sets = json.load(response)
+            if not sets or not all(item.get("id") for item in sets):
+                raise ValueError("Brak listy zestawów Pokémon TCG.")
+            sets_path.parent.mkdir(parents=True, exist_ok=True)
+            _save_json(sets_path, sets)
+        for item in load_pokemon_tcg_sets():
+            set_id = item["id"]
+            if not set_id.isalnum():
+                raise ValueError(f"Niepoprawne ID zestawu: {set_id}")
+            path = cards_dir / f"{set_id}.json"
+            if path.exists() and path.stat().st_size:
+                continue
+            url = f"{POKEMON_TCG_RAW}/cards/en/{set_id}.json"
+            with urlopen(url, timeout=45) as response:
+                cards = json.load(response)
+            if not cards or not all(
+                card["id"].rsplit("-", 1)[0] == set_id for card in cards
+            ):
+                raise ValueError(f"Niezgodny zestaw kart: {set_id}")
+            _save_json(path, cards)
         return
     DATA_DIR.mkdir(exist_ok=True)
 
@@ -73,10 +100,10 @@ def _download_pokemon_tcg():
                 or relative_path == "sets/en.json"
             ) and relative_path.endswith(".json"):
                 target = DATA_DIR / "pokemon_tcg" / relative_path
-                if target.is_file():
+                if target.is_file() and target.stat().st_size:
                     continue
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(archive.read(file))
+                _save_json(target, json.loads(archive.read(file)))
 
     archive_path.unlink()
 
@@ -110,17 +137,24 @@ def load_pokemon_tcg_sets():
         return json.load(file)
 
 
-def _download_pokeapi():
+def _download_pokeapi(files=POKEAPI_FILES):
     directory = DATA_DIR / "pokeapi"
     directory.mkdir(parents=True, exist_ok=True)
 
-    for filename in POKEAPI_FILES:
+    for filename in files:
         path = directory / filename
 
-        if path.is_file():
+        if path.is_file() and path.stat().st_size:
             continue
 
-        urlretrieve(POKEAPI_URL + filename, path)
+        with urlopen(POKEAPI_URL + filename, timeout=45) as response:
+            data = response.read()
+        header, _, rows = data.partition(b"\n")
+        if b"," not in header or not rows.strip() or b"<" in header:
+            raise ValueError(f"Niepoprawny CSV PokéAPI: {filename}")
+        temp = path.with_suffix(".part")
+        temp.write_bytes(data)
+        temp.replace(path)
 
 
 def _tcgdex(endpoint):
@@ -369,6 +403,35 @@ def _prepare_cards():
 
 def _ignore_progress(label, done, total):
     pass
+
+
+def download_texts(*, progress=_ignore_progress):
+    '''
+    Uzupełnia pliki tekstowe bez zapisu do SQLite.
+
+    Zwraca listę błędów dodatkowych źródeł. Przerwanie pobierania nie
+    usuwa ukończonych plików. Funkcja progress otrzymuje etap i liczniki.
+    '''
+    _download_pokemon_tcg()
+    _download_pokeapi()
+    extra = (
+        "pokemon.csv", "pokemon_types.csv", "types.csv", "pokemon_shapes.csv",
+        "pokemon_shape_prose.csv", "pokemon_forms.csv", "pokemon_evolution.csv",
+        "pokemon_abilities.csv", "abilities.csv", "ability_prose.csv",
+    )
+    errors = []
+    for filename in extra:
+        try:
+            _download_pokeapi([filename])
+        except (OSError, HTTPException, ValueError) as exc:
+            errors.append(f"{filename}: {exc}")
+            if isinstance(exc, HTTPError) and exc.code in (403, 429):
+                break
+
+    species, _ = _prepare_species()
+    names = species.set_index("id").name.to_dict()
+    errors.extend(download_articles(DATA_DIR, names, progress))
+    return errors
 
 
 def load_catalog(*, progress=_ignore_progress):

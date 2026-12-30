@@ -2,11 +2,12 @@
 
 ## Import i przepływ danych
 
-`cards/management/commands/import_data.py` → `Command.handle()` wywołuje `load_catalog()` i `save_catalog()`. Po zatwierdzeniu transakcji uruchamia `import_price_history` dla brakujących plików i wypisuje statystyki pokrycia.
+`cards/management/commands/import_data.py` → `Command.handle()` wywołuje `load_catalog()` i `save_catalog()`. Po zatwierdzeniu transakcji uruchamia `import_price_history` i uzupełnia teksty przez `download_texts()`. Opcja `--texts-only` pomija zapis katalogu i ceny.
 
 | Etap | Gdzie szukać |
 |---|---|
 | Pobieranie i odczyt | `cards/services/data.py` → `_download_pokemon_tcg`, `_download_pokeapi`, `_load_tcgdex`, `_download_details` korzystają z lokalnych źródeł i uzupełniają braki. |
+| Teksty | `download_texts` uzupełnia JSON kart i CSV PokéAPI. `cards/services/articles.py` → `download_articles` zapisuje listy generacji i artykuły w `data/wikipedia/` poza bazą. |
 | Przygotowanie | W tym samym module `load_catalog` łączy wyniki `_prepare_sets`, `_prepare_cards` i `_prepare_species`. |
 | Integracja | `match_cards` korzysta z `_map_sets` i dopasowuje TCGdex do katalogu Pokémon TCG. `_species_links` ustala powiązania z PokéAPI. |
 | Zapis | W komendzie `save_catalog` aktualizuje katalog przez ORM i zastępuje opisy oraz relacje w transakcji. `_save_market` używa `variants` i `prices` z serwisu do odtworzenia wariantów i cen. |
@@ -32,10 +33,16 @@
 
 ## Analiza i testy
 
+- `cards/management/commands/describe_cards.py` i notebook 03 korzystają z `cards/services/illustrations.py`. `scan_card` pobiera obraz, `caption_card` zapisuje opis Qwen. Komenda zbiera wyniki w `data/card_descriptions/qwen35-4b-mlx-4bit/cards.jsonl` według ID karty, bez zmian SQLite.
+
 - `notebooks/01_data_analysis.ipynb` korzysta z odczytu Pokémon TCG z `cards/services/data.py`. Pokazuje eksperymenty z normalizacją, dopasowania i wyjątki.
+- `notebooks/02_species_sources.ipynb` porównuje 20 gatunków z SQLite (tylko odczyt) z zapisanymi obserwacjami z Wikipedii. Mierzy wpływ źródeł na dopasowanie haseł.
+- `notebooks/03_card_descriptions.ipynb` zestawia 50 skanów z opisami Qwen3.5-4B MLX 4-bit. Zapisuje wyniki w `data/card_descriptions/qwen35-4b-mlx-4bit/generated/` poza SQLite.
 - `cards/tests.py` → `MatchingTests` sprawdza dopasowania, warianty i ceny. `ImportTests` sprawdza ponowny zapis katalogu i przypisanie cen.
 
 ## Polecenia z katalogu projektu
+
+`Dockerfile` instaluje zależności, a przy starcie wykonuje migracje i uruchamia serwer deweloperski. `compose.yaml` montuje projekt jako `/app`. Uruchomienie przez `docker compose up --build -d` opisuje [README](README.md).
 
 `manage.py` uruchamia polecenia Django. Dane przygotowuje się po migracjach.
 

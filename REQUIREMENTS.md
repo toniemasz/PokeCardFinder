@@ -10,6 +10,10 @@ Wymogi obowiązkowe: minimum 10 rzeczywiście wykorzystywanych cech, brak gotowy
 
 Dla dwóch osób: punkty indywidualne = min(60, punkty projektu / 2 × 1,2). Ocena 5,0 od 90 punktów projektu, maksimum 60 punktów na osobę od 100 punktów projektu, przed ewentualną korektą indywidualną.
 
+## Plan zespołu
+
+- Sekcja 1 — Docker Compose dla Django i SQLite. Po wdrożeniu wyszukiwania dodajemy automatyczne testy wejścia i wyjścia w pytest. Łącznie +2 pkt po spełnieniu obu warunków, co podnosi plan ze 100 do 102 pkt.
+
 # Oficjalne kryteria punktacji
 
 Systemy wyszukiwawcze • projekt zaliczeniowy
